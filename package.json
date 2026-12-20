@@ -1,6 +1,6 @@
 {
   "name": "stream-quality-unlocker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Eigenstaendiger Discord-Stream-Quality-Bypass ohne fremde Client-Mods",
   "scripts": {

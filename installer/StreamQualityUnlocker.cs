@@ -17,8 +17,8 @@ using System.Threading;
 [assembly: AssemblyTitle("Stream Quality Unlocker")]
 [assembly: AssemblyDescription("Installer fuer den Discord Stream Quality Unlocker")]
 [assembly: AssemblyProduct("Stream Quality Unlocker")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace StreamQualityUnlocker
 {
@@ -92,7 +92,7 @@ namespace StreamQualityUnlocker
     internal static class Program
     {
         private const string InstallationId = "StreamQualityUnlocker";
-        private const string PayloadVersion = "1.0.0";
+        private const string PayloadVersion = "1.0.1";
         private static readonly string[] PayloadFiles = { "bootstrap.js", "bootstrap-package.json", "main.js", "preload.js", "renderer.js" };
         private static readonly string[] VariantKeys = { "stable", "ptb", "canary", "development" };
         private static readonly Regex VersionPattern = new Regex(@"^app-\d+\.\d+\.\d+$");
