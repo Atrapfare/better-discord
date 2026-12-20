@@ -4,7 +4,8 @@
   "private": true,
   "description": "Eigenstaendiger Discord-Stream-Quality-Bypass ohne fremde Client-Mods",
   "scripts": {
-    "test": "node --test tests/renderer.test.cjs tests/electron.test.cjs tests/installer.test.cjs",
-    "check": "node --check src/bootstrap.js && node --check src/main.js && node --check src/preload.js && node --check src/renderer.js"
+    "test": "node --test tests/renderer.test.cjs tests/electron.test.cjs tests/installer.test.cjs tests/exe.test.cjs",
+    "check": "node --check src/bootstrap.js && node --check src/main.js && node --check src/preload.js && node --check src/renderer.js",
+    "build": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-exe.ps1"
   }
 }

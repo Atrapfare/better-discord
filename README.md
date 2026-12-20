@@ -2,7 +2,33 @@
 
 Eigenständige Windows-Modifikation für Discord Stable. Sie entfernt ausschließlich die clientseitigen Nitro- und Server-Boost-Sperren der Stream-Qualität. BetterDiscord, Vencord und andere Client-Mods werden weder verwendet noch mitinstalliert.
 
-## Installation
+## Installation per EXE (empfohlen, auch für andere PCs)
+
+`StreamQualityUnlocker.exe` ist eine einzelne Datei, in der alles enthalten ist. Sie braucht kein Node.js, keine Adminrechte und keine weiteren Dateien. Sie läuft auf jedem Windows 10/11, denn das nötige .NET Framework 4.x gehört zu Windows.
+
+**EXE bauen:** `Build.cmd` doppelklicken (oder `npm run build`). Ergebnis: `dist\StreamQualityUnlocker.exe`. Nur diese Datei weitergeben.
+
+**Auf dem Ziel-PC:** Die EXE doppelklicken. Sie analysiert zuerst, ohne etwas zu verändern:
+
+- welche Discord-Varianten installiert sind (Stable, PTB, Canary, Development) und welche Version die neueste ist;
+- ob Discord unverändert ist, schon installiert ist oder eine fremde Modifikation hat (Vencord, Equicord, BetterDiscord, OpenAsar und andere werden namentlich erkannt);
+- ob Schreibrechte im Discord-Ordner bestehen, ob `app.asar` gesperrt ist und ob Discord noch läuft. Läuft Discord noch, bietet die EXE an, es zu beenden.
+
+Jeder Punkt wird als `[OK]`, `[INFO]`, `[WARNUNG]` oder `[FEHLER]` mit einem Lösungshinweis angezeigt. Erst danach erscheint das Menü zum Installieren oder Deinstallieren. Solange ein `[FEHLER]` besteht, wird nicht installiert.
+
+Windows SmartScreen zeigt bei der unsignierten EXE eventuell „Der Computer wurde durch Windows geschützt“. Dann auf **Weitere Informationen → Trotzdem ausführen** klicken.
+
+Kommandozeile (optional):
+
+```
+StreamQualityUnlocker.exe check        nur analysieren (Exitcode 0 = Installation möglich)
+StreamQualityUnlocker.exe install      analysieren und installieren
+StreamQualityUnlocker.exe uninstall    Original wiederherstellen
+StreamQualityUnlocker.exe status       Zustand aller Discord-Versionen
+  --variant stable|ptb|canary|development
+```
+
+## Installation per Skript
 
 Voraussetzungen:
 
@@ -60,6 +86,7 @@ Für die Tests werden Node.js 18 oder neuer und Windows PowerShell benötigt. Es
 ```powershell
 npm run check
 npm test
+npm run build
 ```
 
 Die Tests decken unter anderem vorab und nachgeladene Webpack-Module, Original-Fallbacks, unveränderte Nitro-Funktionen, Electron-Preload-Verkettung sowie Installation, Reparatur, Host-Updates und Wiederherstellung an temporären Discord-Verzeichnissen ab.
