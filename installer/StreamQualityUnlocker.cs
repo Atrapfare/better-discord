@@ -949,7 +949,7 @@ namespace StreamQualityUnlocker
         }
 
         // ------------------------------------------------------------------
-        // Installation (entspricht scripts/StreamQualityManager.ps1)
+        // Installation und Deinstallation
         // ------------------------------------------------------------------
 
         private static string ResourcesOf(string versionDir)

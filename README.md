@@ -47,32 +47,17 @@ StreamQualityUnlocker.exe status       Zustand aller Discord-Versionen
 
 `Build.cmd` doppelklicken oder `npm run build` ausführen. Ergebnis: `dist\StreamQualityUnlocker.exe`. Benötigt wird nur Windows, weil das `csc.exe` des .NET Framework 4.x verwendet wird; ein .NET SDK ist nicht nötig. Die Dateien aus `src/` werden in die EXE eingebettet.
 
-## Alternative: Installation per Skript
+## So funktioniert die Installation
 
-Die Skripte unterstützen nur Discord Stable und führen keine Vorab-Analyse durch.
+Die EXE arbeitet nur im `resources`-Ordner der neuesten Discord-Version (`%LOCALAPPDATA%\Discord\app-x.y.z\resources`):
 
+1. Das originale `app.asar` wird in `_app.asar` umbenannt und bleibt unverändert erhalten.
+2. Ein neuer Ordner `app` wird angelegt. Electron lädt ihn statt `app.asar`. Er enthält einen kleinen Bootstrap (`index.js`, `package.json`) und unter `app\stream-quality` den Unlocker sowie den Marker `installation.json`.
+3. Jede geschriebene Datei wird per SHA256 gegen die eingebettete Version geprüft. Schlägt etwas fehl, wird alles zurückgesetzt.
 
-Voraussetzungen:
+Beim Start lädt der Bootstrap weiterhin Discords originalen Main-Prozess aus `_app.asar` und hängt den Unlocker vor Discords originales Preload-Skript.
 
-- Windows mit Discord Stable unter `%LOCALAPPDATA%\Discord`.
-- Discord und andere Client-Modifikationen müssen vollständig geschlossen beziehungsweise vorher deinstalliert sein.
-- Keine Administratorrechte und keine Node.js-Installation für die Nutzung erforderlich.
-
-1. Vencord, BetterDiscord oder einen anderen vorhandenen Client-Mod ordnungsgemäß deinstallieren. Der Installer überschreibt fremde Modifikationen nicht.
-2. Discord vollständig beenden.
-3. **`Install.cmd`** ausführen und die Meldung abwarten.
-4. Discord starten und die Stream-Qualität auswählen.
-
-Der Installer arbeitet nur in Discords lokalem `resources`-Verzeichnis. Das ursprüngliche `app.asar` wird als `_app.asar` aufbewahrt. Ein eigener Bootstrap lädt anschließend weiterhin Discords originalen Main-Prozess und dessen originales Preload-Skript.
-
-Nach einem Discord-Host-Update kann die eigene Injection durch eine neue Discord-Version ersetzt worden sein. **`Status.cmd`** prüft das. In diesem Fall Discord schließen und `Install.cmd` erneut ausführen.
-
-## Deinstallation per Skript
-
-1. Discord vollständig beenden.
-2. **`Uninstall.cmd`** ausführen.
-
-Nur Installationen mit dem eigenen Marker werden entfernt. Das aufbewahrte originale `app.asar` wird wiederhergestellt. Fehlt dieses Backup oder liegt eine fremde Modifikation vor, bricht das Skript ab, statt Dateien zu raten oder zu überschreiben.
+Bei der Deinstallation werden nur Installationen mit dem eigenen Marker entfernt, und `_app.asar` wird wieder zu `app.asar`. Fehlt das Backup oder liegt eine fremde Modifikation vor, bricht die EXE ab, statt Dateien zu raten oder zu überschreiben.
 
 ## Was verändert wird
 
@@ -97,8 +82,8 @@ Nicht verändert werden:
 
 ## Fehlerdiagnose
 
-- **`StreamQualityUnlocker.exe check`** beziehungsweise der Start der EXE zeigt den Zustand mit Lösungshinweisen.
-- **`Status.cmd`** zeigt eigene Installationen und erkannte fremde Modifikationen pro Discord-Version.
+- Die EXE starten oder **`StreamQualityUnlocker.exe check`** ausführen: Die Analyse zeigt den Zustand mit Lösungshinweisen.
+- **`StreamQualityUnlocker.exe status`** listet für jede Discord-Version, ob der Unlocker installiert ist oder eine fremde Modifikation vorliegt.
 - Laufzeitmeldungen beginnen mit `[StreamQuality]` und erscheinen in der Discord-/Chromium-Konsole.
 - Nach einem Discord-Update können Suchmarker nicht mehr passen. Dann wird das betroffene Modul original geladen und der Fehler protokolliert, statt Discord mit einem unsicheren Ersatzmuster zu verändern.
 
@@ -106,13 +91,12 @@ Nicht verändert werden:
 
 - `src/`: der eigentliche Unlocker, der in Discord geladen wird (`bootstrap.js` ersetzt den Einstieg, `main.js` lädt das originale Discord und tauscht den Preload, `preload.js` injiziert `renderer.js`, `renderer.js` patcht die zwei Webpack-Module).
 - `installer/StreamQualityUnlocker.cs`: die EXE mit Analyse, Installation und Deinstallation.
-- `scripts/StreamQualityManager.ps1`: Skript-Installer für `Install.cmd`, `Status.cmd` und `Uninstall.cmd`.
-- `scripts/build-exe.ps1`: baut die EXE.
-- `tests/`: Node-Tests; die Installer-Szenarien laufen gegen Skript und EXE.
+- `scripts/build-exe.ps1` und `Build.cmd`: bauen die EXE.
+- `tests/`: Node-Tests; die Installer-Tests bauen die EXE und prüfen sie an temporären Discord-Verzeichnissen.
 
 ## Entwicklung und Prüfung
 
-Für die Tests werden Node.js 18 oder neuer und Windows PowerShell benötigt. Es gibt keine externen npm-Abhängigkeiten.
+Für die Tests werden Node.js 18 oder neuer und Windows PowerShell (für den EXE-Build) benötigt. Es gibt keine externen npm-Abhängigkeiten.
 
 ```powershell
 npm run check
@@ -120,6 +104,6 @@ npm test
 npm run build
 ```
 
-Die Tests decken unter anderem vorab und nachgeladene Webpack-Module, Original-Fallbacks, unveränderte Nitro-Funktionen, Electron-Preload-Verkettung sowie Installation, Reparatur, Host-Updates und Wiederherstellung an temporären Discord-Verzeichnissen ab, jeweils für Skript und EXE. Dazu kommen Tests für die Analyse, die Erkennung von PTB und Canary und das interaktive Menü.
+Die Tests decken unter anderem vorab und nachgeladene Webpack-Module, Original-Fallbacks, unveränderte Nitro-Funktionen, Electron-Preload-Verkettung sowie Installation, Reparatur, Host-Updates und Wiederherstellung an temporären Discord-Verzeichnissen ab. Dazu kommen Tests für die Analyse, die Erkennung von PTB und Canary und das interaktive Menü.
 
 Für die endgültige Abnahme ist zusätzlich ein realer Test mit einem Nitro-losen Konto, bewegtem 60-fps-Material und einem zweiten Zuschauerkonto erforderlich.
